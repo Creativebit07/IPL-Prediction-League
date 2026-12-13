@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPL prediction league</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a0a0a0);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--redsoft:light-dark(#fde7eb,#3a0f18);--win:light-dark(#0a7a3d,#4ade80);--lose:light-dark(#c4001f,#ff6b81);--wa:#128c3e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header{border-top:8px solid var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding:20px 0 12px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.1;margin:28px 0 12px;font-stretch:112%;font-weight:800}
+h3{font-size:18px;margin:20px 0 8px}
+.me{font-size:14px;color:var(--mut);text-align:end}
+.me b{color:var(--ink)}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink)}
+nav a{flex:none;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
+nav a[aria-current=page]{border-color:var(--red);color:var(--red)}
+main{padding-bottom:60px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);font-weight:700;cursor:pointer;border-radius:0;text-decoration:none;color:var(--ink)}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:2px solid var(--line);background:var(--bg)}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.note{color:var(--mut);font-size:14px}
+.banner{padding:12px 16px;background:var(--redsoft);border-left:6px solid var(--red);margin:16px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border-top:4px solid var(--ink);padding:14px 0 6px}
+.card.live{border-color:var(--red)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink)}
+.stake{color:var(--red);font-weight:800}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin:12px 0}
+.vs span{align-self:center;color:var(--mut);font-weight:700}
+.team{min-height:64px;font-size:22px;font-weight:800;font-stretch:112%;border:2px solid var(--line)}
+.team.on{border-color:var(--red);background:var(--red);color:#fff}
+.cd{font-weight:700}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:13px;padding:3px 8px;background:var(--soft);border-radius:2px}
+.chip.w{background:light-dark(#dff5e8,#0f2f1d);color:var(--win)}
+.chip.l{background:var(--redsoft);color:var(--lose)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:var(--win);font-weight:700}.neg{color:var(--lose);font-weight:700}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0}
+.big div{border-top:4px solid var(--ink);padding-top:8px}
+.big b{display:block;font-size:40px;line-height:1.05;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+.big span{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ol.rules{padding-left:1.4em;max-width:70ch}ol.rules li{margin:8px 0}
+.empty{padding:40px 0;color:var(--mut);font-size:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-weight:600;z-index:9;max-width:90vw}
+.hidden{display:none!important}
+.rem{border-top:4px solid var(--wa);padding:12px 0;margin-bottom:12px}
+.ph{width:11em}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>IPL prediction league</h1><div class="me" id="me">Loading…</div></div>
+  <nav>
+    <a href="#picks">Make picks</a><a href="#standings">Standings</a><a href="#results">Results</a><a href="#rules">Rules</a><a href="#admin" id="navAdmin" class="hidden">Admin</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div id="status" class="banner hidden"></div>
+
+  <section id="v-picks">
+    <h2>Upcoming matches</h2>
+    <p class="note">Tap a team to pick it. You can change your pick as often as you like until the cutoff: 3:30 PM IST for afternoon matches and 7:30 PM IST for evening matches, even if the match starts late. No pick at the cutoff means you lose that match. The cutoff is checked on the server, by its clock.</p>
+    <div id="upcoming" class="grid"></div>
+    <p><button id="moreUp" class="hidden">Show all upcoming matches</button></p>
+  </section>
+
+  <section id="v-standings" class="hidden">
+    <h2>Standings</h2>
+    <div class="big" id="kpis"></div>
+    <div class="scroll"><table class="stack" id="tbl"></table></div>
+    <h2>Final settlement</h2>
+    <p class="note">Under Rule 9, money changes hands once, after the final. These are the fewest payments that settle everyone's current balance.</p>
+    <div id="settle"></div>
+  </section>
+
+  <section id="v-results" class="hidden">
+    <h2>Results and payouts</h2>
+    <div id="resList"></div>
+  </section>
+
+  <section id="v-rules" class="hidden">
+    <h2>Rule book</h2>
+    <ol class="rules">
+      <li>Only participants may predict the winning team.</li>
+      <li>Submit your prediction in this app before 3:30 PM for the afternoon match and before 7:30 PM for the evening match, even if the match is delayed.</li>
+      <li>If you have not submitted a team by that time, you are given the losing team.</li>
+      <li>No participant can quit before the league ends. The qualifiers and the final are mandatory.</li>
+      <li>Each league match is worth ₹50, each qualifier ₹100 and the final ₹200.</li>
+      <li>You can change your team as many times as you like before the time in Rule 2.</li>
+      <li>You can predict in advance to avoid Rule 3.</li>
+      <li>The losers' total stake is divided equally among the winners.</li>
+      <li>Final settlement happens at the end of the IPL final.</li>
+      <li>No selections are allowed after 7:30 PM or 3:30 PM, and the losing team is assigned.</li>
+      <li>Teams cannot be changed in case of a super over.</li>
+      <li>A delayed toss or match does not change Rule 2.</li>
+      <li>A participant who joins mid-season loses every earlier match, and their stake is divided among that match's winners.</li>
+    </ol>
+    <h3>How the app applies them</h3>
+    <ol class="rules">
+      <li>Eliminator and Qualifier 1 and 2 count as qualifiers (₹100).</li>
+      <li>If every player wins, every player loses, or the match is abandoned with no result, no money moves for that match.</li>
+      <li>Every player on the roster is counted in every completed match, so a player added mid-season automatically loses the earlier ones (Rule 13).</li>
+      <li>Payouts are shown to the paisa, for example ₹400 ÷ 3 = ₹133.33 each.</li>
+      <li>Before the cutoff, everyone sees how many players have picked but not which team. After the cutoff, all picks are shown.</li>
+    </ol>
+  </section>
+
+  <section id="v-admin" class="hidden">
+    <h2>WhatsApp reminders</h2>
+    <p class="note">Players who haven't picked yet for matches closing in the next 36 hours. Each green button opens WhatsApp with the reminder and the player's personal link already typed; you press send.</p>
+    <div id="reminders"></div>
+
+    <h2>Set results</h2>
+    <p class="note">Matches past their cutoff without a result. Pick the winner, or "No result" for an abandoned match.</p>
+    <div id="pendingRes"></div>
+
+    <h2>Players and personal links</h2>
+    <p class="note">Each player opens their own link once on their phone and stays signed in on that browser. Phone numbers are only shown here, to the admin. A 10-digit number is saved with India's 91 code. "New link" stops the old link from working.</p>
+    <div id="playerAdmin" class="scroll"></div>
+    <div class="row" style="margin-top:12px"><input id="newName" placeholder="Player name" aria-label="New player name"><input id="newPhone" class="ph" placeholder="Phone" inputmode="tel" aria-label="New player phone"><button id="addP">Add player</button></div>
+    <h3>Paste the contact list</h3>
+    <p class="note">One player per line, name then number, e.g. <code>Akshay Nanda, 98xxxxxxxx</code>. Names are matched to the roster, ignoring capitals.</p>
+    <textarea id="phoneList" placeholder="Gautam Jain, 98xxxxxxxx
+Akshay Nanda, +91 98xxx xxxxx"></textarea>
+    <div class="row" style="margin-top:8px"><button id="savePhones" class="pri">Save numbers</button><span id="phoneMsg" class="note"></span></div>
+
+    <h2>Playoff teams</h2>
+    <p class="note">Set the two teams once they are known. Players can pick only after both teams are set.</p>
+    <div id="playoffTeams"></div>
+
+    <h2>All matches</h2>
+    <p class="note">Change a result here if it was entered wrongly. Deleting a match removes it from everyone's balances.</p>
+    <div id="allMatches" class="scroll"></div>
+
+    <h2>Import schedule</h2>
+    <p class="note">CSV with a header row: <b>no</b>, <b>date</b>, <b>time</b>, <b>team1</b>, <b>team2</b>, <b>venue</b>, <b>stage</b>. Rows with an existing match number replace it; results are kept.</p>
+    <textarea id="csv" placeholder="no,date,time,team1,team2,venue,stage
+1,2027-03-28,7:30 PM,RCB,SRH,Bengaluru,league"></textarea>
+    <div class="row" style="margin-top:8px"><button id="preview">Preview</button><button id="doImport" class="pri" disabled>Import</button><span id="impMsg" class="note"></span></div>
+    <div id="impPrev" class="scroll"></div>
+    <p class="note" style="margin-top:32px"><a href="/api/admin/backup">Download a backup of all league data</a> · <a href="/logout">Sign out of this browser</a></p>
+  </section>
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/logic.js"></script>
+<script>
+{
+const {stakeOf,cutoffOf,pickOf,settle,transfers,parseCsv,stageKey}=window.L;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=x=>{const v=Math.round(x*100)/100;return(v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
+const S={matches:{},players:[],picks:{},counts:{},me:null,admin:false,adm:null,skew:0,showAllUp:false,preview:null,loaded:false};
+const now=()=>Date.now()+S.skew;
+const TEAMS=['CSK','DC','GT','KKR','LSG','MI','PBKS','RCB','RR','SRH'];
+const isTbd=m=>/^TBD/i.test(m.t1)||/^TBD/i.test(m.t2);
+const pids=()=>S.players.map(p=>p.id);
+const name=id=>S.players.find(p=>p.id===id)?.name||'Player';
+const sorted=()=>Object.values(S.matches).sort((a,b)=>a.no-b.no);
+const fmtDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
+const slotTime=s=>s==='afternoon'?'3:30 PM':'7:30 PM';
+const istToday=()=>new Date(now()+5.5*3600e3).toISOString().slice(0,10);
+function left(ms){if(ms<=0)return'Locked';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h left`:h?`${h}h ${mm}m left`:`${mm}m left`}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add('hidden'),2600)}
+function status(t){const e=$('status');e.textContent=t||'';e.classList.toggle('hidden',!t)}
+async function api(p,body){const r=await fetch(p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Request failed');return j}
+const adm=(op,body)=>api('/api/admin/'+op,body).then(refresh);
+
+async function refresh(){
+  try{const j=await api('/api/state');S.skew=j.now-Date.now();S.matches={};j.matches.forEach(m=>S.matches[m.id]=m);
+    Object.assign(S,{players:j.players,picks:j.picks,counts:j.counts,me:j.me,admin:j.admin,loaded:true});
+    if(S.admin)S.adm=await api('/api/admin/players');status('');render()}
+  catch(e){status('Could not reach the league server. Retrying…')}
+}
+
+const VIEWS=['picks','standings','results','rules','admin'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='admin'&&!S.admin))v='picks';
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);
+
+function render(){
+  $('navAdmin').classList.toggle('hidden',!S.admin);route();
+  $('me').innerHTML=S.me?`Playing as <b>${esc(S.me.name)}</b>`:S.admin?'<b>Admin</b>':'Open your personal link to make picks';
+  renderUpcoming();renderStandings();renderResults();
+  if(S.admin&&!$('v-admin').contains(document.activeElement))renderAdmin();
+}
+
+function renderUpcoming(){
+  const t=now(),list=sorted().filter(m=>!m.result&&cutoffOf(m)>t-6*3600e3).sort((a,b)=>cutoffOf(a)-cutoffOf(b)||a.no-b.no),ups=S.showAllUp?list:list.slice(0,8);
+  $('moreUp').classList.toggle('hidden',S.showAllUp||list.length<=8);
+  if(!list.length){$('upcoming').innerHTML='<p class="empty">No upcoming matches. Check the results tab.</p>';return}
+  const ps=pids(),me=S.me&&S.me.id;
+  $('upcoming').innerHTML=ups.map(m=>{
+    const cut=cutoffOf(m),locked=t>=cut,tbd=isTbd(m),mine=me?pickOf(S.picks,me,m):null,cnt=S.counts[m.id]||0;
+    const btn=x=>`<button class="team${mine===x?' on':''}" data-pick="${esc(m.id)}" data-t="${esc(x)}" ${locked||!me||tbd?'disabled':''} aria-pressed="${mine===x}">${esc(tbd?'TBD':x)}</button>`;
+    const info=tbd&&!locked?'<p class="note">Teams not decided yet. Picks open once the admin sets them.</p>'
+      :locked?`<div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);return`<span class="chip${x?'':' l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div>`
+      :`<p class="note">${cnt} of ${ps.length} players have picked${me&&!mine?' · <b class="stake">you haven\'t picked</b>':''}</p>`;
+    return`<article class="card${!locked&&cut-t<6*3600e3?' live':''}">
+      <div class="meta"><b>Match ${m.no}</b><span>${fmtDate(m.date)}, ${slotTime(m.slot)}</span>${m.venue?`<span>${esc(m.venue)}</span>`:''}<span class="stake">${inr(stakeOf(m))}${stageKey(m.stage)!=='league'?' · '+esc(m.stage):''}</span></div>
+      <div class="vs">${btn(m.t1)}<span>v</span>${btn(m.t2)}</div>
+      <div class="meta"><span class="cd" data-cut="${cut}">${locked?'Locked: picks closed':left(cut-t)}</span>${mine?`<span>Your pick: <b>${esc(mine)}</b></span>`:''}</div>
+      ${info}</article>`}).join('');
+}
+
+function balances(){const ps=pids(),bal={},st={};ps.forEach(p=>{bal[p]=0;st[p]={w:0,l:0}});
+  for(const m of sorted()){const r=settle(m,ps,S.picks);if(r.status==='pending'||r.status==='nr')continue;ps.forEach(p=>{bal[p]+=r.delta[p];if(r.winners.includes(p))st[p].w++;else st[p].l++})}
+  return{bal,st}}
+
+function renderStandings(){
+  const ps=pids(),{bal,st}=balances(),done=sorted().filter(m=>m.result).length,total=sorted().length,me=S.me&&S.me.id;
+  const pot=sorted().reduce((a,m)=>{const r=settle(m,ps,S.picks);return a+(r.status==='done'?r.losers.length*r.stake:0)},0);
+  $('kpis').innerHTML=`<div><b>${done}<small style="font-size:20px"> / ${total}</small></b><span>matches settled</span></div><div><b>${ps.length}</b><span>players</span></div><div><b>${inr(pot)}</b><span>won so far, in total</span></div>${me?`<div><b class="${bal[me]>=0?'pos':'neg'}">${inr(bal[me]||0)}</b><span>your balance</span></div>`:''}`;
+  const rows=[...ps].sort((a,b)=>bal[b]-bal[a]);
+  $('tbl').innerHTML=`<thead><tr><th>#</th><th>Player</th><th class="n">Won</th><th class="n">Lost</th><th class="n">Hit rate</th><th class="n">Balance</th></tr></thead><tbody>${rows.map((p,i)=>{const s=st[p],n=s.w+s.l;return`<tr><td>${i+1}</td><td><b>${esc(name(p))}</b>${p===me?' (you)':''}</td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${n?Math.round(s.w/n*100)+'%':'–'}</td><td class="n ${bal[p]>0?'pos':bal[p]<0?'neg':''}">${inr(bal[p])}</td></tr>`}).join('')}</tbody>`;
+  const t=transfers(bal);
+  $('settle').innerHTML=t.length?`<table class="stack"><thead><tr><th>Pays</th><th>To</th><th class="n">Amount</th></tr></thead><tbody>${t.map(x=>`<tr><td>${esc(name(x.from))}</td><td>${esc(name(x.to))}</td><td class="n"><b>${inr(x.amt)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">Everyone is square right now.</p>';
+}
+
+function renderResults(){
+  const ps=pids(),list=sorted().filter(m=>m.result).reverse();
+  if(!list.length){$('resList').innerHTML='<p class="empty">No results yet.</p>';return}
+  $('resList').innerHTML=`<table class="stack"><thead><tr><th>Match</th><th>Winner</th><th>Payout</th><th>Picks</th></tr></thead><tbody>${list.map(m=>{const r=settle(m,ps,S.picks);
+    const pay=r.status==='nr'?'No result, nothing moves':r.status==='allwin'?'Everyone picked right, nothing moves':r.status==='alllose'?'Nobody picked right, nothing moves':`${r.winners.length} won ${inr(r.share)} each · ${r.losers.length} lost ${inr(r.stake)}`;
+    return`<tr><td><b>${m.no}. ${esc(m.t1)} v ${esc(m.t2)}</b><div class="note">${fmtDate(m.date)} · ${inr(stakeOf(m))}</div></td><td><b>${m.result==='NR'?'No result':esc(m.result)}</b></td><td>${pay}</td><td><div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);const w=m.result!=='NR'&&x===m.result;return`<span class="chip ${m.result==='NR'?'':w?'w':'l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div></td></tr>`}).join('')}</tbody></table>`;
+}
+
+// ---------- admin ----------
+const linkOf=p=>location.origin+'/p/'+p.token;
+const wa=(phone,msg)=>`https://wa.me/${encodeURIComponent(phone||'')}?text=${encodeURIComponent(msg)}`;
+function remindMsg(p,ms){const today=istToday();
+  const lines=ms.map(m=>`• Match ${m.no}: ${m.t1} v ${m.t2}, picks close ${slotTime(m.slot)} IST ${m.date===today?'today':fmtDate(m.date)}`);
+  return`Hi ${p.name}, you haven't picked your team yet:\n${lines.join('\n')}\n\nPick here: ${linkOf(p)}`}
+function resSelect(m){return`<select data-res="${esc(m.id)}" aria-label="Result of match ${m.no}"><option value="">Pending</option>${[m.t1,m.t2].map(t=>`<option value="${esc(t)}"${m.result===t?' selected':''}>${esc(t)} won</option>`).join('')}<option value="NR"${m.result==='NR'?' selected':''}>No result</option></select>`}
+
+function renderAdmin(){
+  const A=S.adm;if(!A)return;const t=now();
+  // reminders
+  const soon=sorted().filter(m=>!m.result&&!isTbd(m)&&A.pending[m.id]&&cutoffOf(m)-t<36*3600e3);
+  if(!soon.length)$('reminders').innerHTML='<p class="note">No matches close in the next 36 hours.</p>';
+  else{
+    const due={};soon.forEach(m=>A.pending[m.id].forEach(id=>(due[id]=due[id]||[]).push(m)));
+    const ids=A.players.filter(p=>due[p.id]);
+    const group=`Reminder: picks close soon.\n${soon.map(m=>`• Match ${m.no} ${m.t1} v ${m.t2}, ${slotTime(m.slot)} IST ${m.date===istToday()?'today':fmtDate(m.date)}. Yet to pick: ${A.pending[m.id].map(name).join(', ')||'nobody'}`).join('\n')}`;
+    $('reminders').innerHTML=`<div class="rem"><div class="row"><b>${ids.length} player${ids.length===1?'':'s'} still to pick</b><button data-copy="group">Copy group message</button><a class="btn wa" href="${esc(wa('',group))}" target="_blank" rel="noopener">Send to group</a></div></div>`+
+      (ids.length?`<table class="stack"><thead><tr><th>Player</th><th>Missing</th><th></th></tr></thead><tbody>${ids.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${due[p.id].map(m=>'Match '+m.no).join(', ')}</td><td>${p.phone?`<a class="btn wa" href="${esc(wa(p.phone,remindMsg(p,due[p.id])))}" target="_blank" rel="noopener">Remind on WhatsApp</a>`:'<span class="note">No number saved</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Everyone has picked. Nice.</p>');
+    S.groupMsg=group;
+  }
+  // results
+  const pend=sorted().filter(m=>!m.result&&cutoffOf(m)<=t);
+  $('pendingRes').innerHTML=pend.length?`<table class="stack"><thead><tr><th>Match</th><th>Date</th><th>Result</th></tr></thead><tbody>${pend.map(m=>`<tr><td><b>${m.no}. ${esc(m.t1)} v ${esc(m.t2)}</b></td><td>${fmtDate(m.date)}, ${slotTime(m.slot)}</td><td>${resSelect(m)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing waiting for a result.</p>';
+  // players
+  $('playerAdmin').innerHTML=`<table class="stack"><thead><tr><th>Player</th><th>WhatsApp number</th><th>Personal link</th><th></th></tr></thead><tbody>${A.players.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td><input class="ph" data-phone="${esc(p.id)}" value="${esc(p.phone)}" inputmode="tel" aria-label="Phone for ${esc(p.name)}" placeholder="Add number"></td><td><div class="row"><button data-copy="${esc(p.id)}">Copy link</button>${p.phone?`<a class="btn wa" href="${esc(wa(p.phone,`Hi ${p.name}, here is your personal link for our IPL prediction league. Open it on your phone to make your picks (don't share it):\n${linkOf(p)}`))}" target="_blank" rel="noopener">Send link</a>`:''}</div></td><td><div class="row"><button data-newlink="${esc(p.id)}">New link</button><button data-rmp="${esc(p.id)}">Remove</button></div></td></tr>`).join('')}</tbody></table>`;
+  // playoffs
+  const po=sorted().filter(m=>stageKey(m.stage)!=='league'&&!m.result);
+  const tsel=(m,k)=>`<select id="ts-${esc(m.id)}-${k}" aria-label="Team ${k} for match ${m.no}"><option value="">TBD</option>${TEAMS.map(x=>`<option${m['t'+k]===x?' selected':''}>${x}</option>`).join('')}</select>`;
+  $('playoffTeams').innerHTML=po.length?`<table class="stack"><thead><tr><th>Match</th><th>Teams</th><th></th></tr></thead><tbody>${po.map(m=>`<tr><td><b>${m.no}. ${esc(m.stage)}</b><div class="note">${fmtDate(m.date)}, ${slotTime(m.slot)}</div></td><td><div class="row">${tsel(m,1)} v ${tsel(m,2)}</div></td><td><button data-teams="${esc(m.id)}">Save teams</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">No open playoff matches.</p>';
+  // all matches
+  $('allMatches').innerHTML=`<table class="stack"><thead><tr><th>No</th><th>Match</th><th>Date</th><th>Stage</th><th>Result</th><th></th></tr></thead><tbody>${sorted().map(m=>`<tr><td>${m.no}</td><td>${esc(m.t1)} v ${esc(m.t2)}${m.venue?`<div class="note">${esc(m.venue)}</div>`:''}</td><td>${fmtDate(m.date)}, ${slotTime(m.slot)}</td><td>${esc(m.stage)} (${inr(stakeOf(m))})</td><td>${resSelect(m)}</td><td><button data-del="${esc(m.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+function confirm2(b,label){if(b.dataset.sure==='1')return true;b.dataset.sure='1';const o=b.textContent;b.textContent=label;setTimeout(()=>{b.dataset.sure='';b.textContent=o},4000);return false}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Could not copy')}}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.dataset.pick){const m=S.matches[b.dataset.pick],t=b.dataset.t;b.disabled=true;
+      await api('/api/pick',{matchId:m.id,team:t});toast(`Saved: ${t} for match ${m.no}`);return refresh()}
+    if(b.id==='moreUp'){S.showAllUp=true;return renderUpcoming()}
+    if(b.dataset.copy){if(b.dataset.copy==='group')return copy(S.groupMsg||'');const p=S.adm.players.find(x=>x.id===b.dataset.copy);return copy(linkOf(p))}
+    if(b.dataset.newlink){if(!confirm2(b,'Tap again: old link stops'))return;await adm('newLink',{id:b.dataset.newlink});return toast('New link made. Send it to the player.')}
+    if(b.dataset.rmp){if(!confirm2(b,'Tap again to remove'))return;await adm('removePlayer',{id:b.dataset.rmp});return toast('Player removed')}
+    if(b.dataset.del){if(!confirm2(b,'Tap again to delete'))return;await adm('deleteMatch',{matchId:b.dataset.del});return toast('Match deleted')}
+    if(b.dataset.teams){const id=b.dataset.teams;await adm('teams',{matchId:id,t1:$(`ts-${id}-1`).value,t2:$(`ts-${id}-2`).value});return toast('Teams saved. Picks are open.')}
+    if(b.id==='addP'){await adm('addPlayer',{name:$('newName').value,phone:$('newPhone').value});$('newName').value=$('newPhone').value='';return toast('Player added')}
+    if(b.id==='savePhones'){const names=Object.fromEntries(S.adm.players.map(p=>[p.name.toLowerCase().replace(/\s+/g,' '),p.id])),rows=[],miss=[];
+      $('phoneList').value.split(/\r?\n/).filter(l=>l.trim()).forEach(l=>{const m=l.match(/^(.*?)[\s,;:\t-]*(\+?[\d][\d\s-]{8,})\s*$/);if(!m){miss.push(l.trim());return}
+        const id=names[m[1].trim().toLowerCase().replace(/\s+/g,' ')];if(id)rows.push({id,phone:m[2]});else miss.push(m[1].trim())});
+      if(rows.length)await adm('phones',{rows});
+      $('phoneMsg').textContent=`Saved ${rows.length} number${rows.length===1?'':'s'}.${miss.length?' Not matched: '+miss.join(', '):''}`;if(!miss.length)$('phoneList').value='';return}
+    if(b.id==='preview'){const r=parseCsv($('csv').value);S.preview=r.rows;
+      $('impMsg').textContent=`${r.rows.length} matches read${r.errors.length?`, ${r.errors.length} lines skipped`:''}.`;
+      $('impPrev').innerHTML=(r.errors.length?`<div class="banner">${r.errors.slice(0,8).map(esc).join('<br>')}</div>`:'')+(r.rows.length?`<table><thead><tr><th>No</th><th>Date</th><th>Time</th><th>Match</th><th>Stake</th></tr></thead><tbody>${r.rows.map(m=>`<tr><td>${m.no}</td><td>${fmtDate(m.date)}</td><td>${slotTime(m.slot)}</td><td>${esc(m.t1)} v ${esc(m.t2)}</td><td>${inr(stakeOf(m))}</td></tr>`).join('')}</tbody></table>`:'');
+      $('doImport').disabled=!r.rows.length;return}
+    if(b.id==='doImport'){await adm('import',{rows:S.preview||[]});$('impMsg').textContent=`Imported ${S.preview.length} matches.`;S.preview=null;b.disabled=true;return}
+  }catch(err){toast(err.message);refresh()}
+});
+document.addEventListener('change',async e=>{
+  const s=e.target;
+  try{
+    if(s.dataset.res){const m=S.matches[s.dataset.res];await adm('result',{matchId:m.id,result:s.value||null});toast(`Match ${m.no}: ${s.value==='NR'?'no result':s.value?s.value+' won':'pending'}`)}
+    if(s.dataset.phone){await adm('updatePlayer',{id:s.dataset.phone,phone:s.value});toast('Number saved')}
+  }catch(err){toast(err.message);refresh()}
+});
+
+setInterval(()=>{const t=now();let relock=false;document.querySelectorAll('[data-cut]').forEach(e=>{const c=+e.dataset.cut;if(c<=t&&!e.textContent.startsWith('Locked'))relock=true;else if(c>t)e.textContent=left(c-t)});if(relock)refresh()},20e3);
+setInterval(()=>{if(!document.hidden)refresh()},30e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+route();refresh();
+}
+</script>
+</body>
+</html>
