@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#e4002b"/>
+  <g transform="rotate(-30 256 214)">
+    <circle cx="256" cy="214" r="116" fill="#fff"/>
+    <path d="M244 100v228M268 100v228" stroke="#e4002b" stroke-width="7"/>
+    <path d="M232 112v204M280 112v204" stroke="#e4002b" stroke-width="5" stroke-dasharray="3 13"/>
+  </g>
+  <text x="256" y="436" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="96" letter-spacing="2" fill="#fff">IPL</text>
+</svg>

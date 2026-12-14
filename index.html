@@ -2,93 +2,144 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4002b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IPL League">
 <title>IPL prediction league</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a0a0a0);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--redsoft:light-dark(#fde7eb,#3a0f18);--win:light-dark(#0a7a3d,#4ade80);--lose:light-dark(#c4001f,#ff6b81);--wa:#128c3e}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a0a0a0);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--redsoft:light-dark(#fde7eb,#3a0f18);--win:light-dark(#0a7a3d,#4ade80);--winsoft:light-dark(#dff5e8,#0f2f1d);--lose:light-dark(#c4001f,#ff6b81);--wa:#128c3e;--nav:0px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
-header{border-top:8px solid var(--red)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding:20px 0 12px}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800;letter-spacing:-.01em}
-h2{font-size:26px;line-height:1.1;margin:28px 0 12px;font-stretch:112%;font-weight:800}
-h3{font-size:18px;margin:20px 0 8px}
-.me{font-size:14px;color:var(--mut);text-align:end}
+header{border-top:6px solid var(--red)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:14px 0 10px}
+h1{font-size:clamp(21px,4.6vw,40px);line-height:1.1;margin:0;font-stretch:112%;font-weight:800;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.15;margin:26px 0 10px;font-stretch:112%;font-weight:800}
+h3{font-size:17px;margin:20px 0 8px}
+.me{font-size:14px;color:var(--mut)}
 .me b{color:var(--ink)}
 nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink)}
-nav a{flex:none;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
+nav a{flex:none;display:flex;align-items:center;gap:6px;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
 nav a[aria-current=page]{border-color:var(--red);color:var(--red)}
-main{padding-bottom:60px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:none}
+main{padding-bottom:calc(48px + var(--nav))}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);font-weight:700;cursor:pointer;border-radius:0;text-decoration:none;color:var(--ink)}
 button.pri{background:var(--red);border-color:var(--red);color:#fff}
 .btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 input,select,textarea{min-height:44px;padding:8px 10px;border:2px solid var(--line);background:var(--bg)}
 textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
-.note{color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:14px;margin:0 0 10px}
+.note a{color:inherit}
 .banner{padding:12px 16px;background:var(--redsoft);border-left:6px solid var(--red);margin:16px 0;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
-.card{border-top:4px solid var(--ink);padding:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px 16px}
+/* match cards */
+.card{border-top:4px solid var(--ink);padding:10px 0 4px}
 .card.live{border-color:var(--red)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut)}
-.meta b{color:var(--ink)}
+.ch{display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.ch b{color:var(--ink);font-size:15px}
+.ch .venue{overflow:hidden;text-overflow:ellipsis}
 .stake{color:var(--red);font-weight:800}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin:12px 0}
-.vs span{align-self:center;color:var(--mut);font-weight:700}
-.team{min-height:64px;font-size:22px;font-weight:800;font-stretch:112%;border:2px solid var(--line)}
-.seg.on{background:var(--ink);color:var(--bg)}
-.team.on{border-color:var(--red);background:var(--red);color:#fff}
-.cd{font-weight:700}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin:8px 0}
+.vs>span{align-self:center;color:var(--mut);font-weight:700;font-size:14px}
+.team{--tc:var(--line);--tt:#fff;min-height:52px;font-size:20px;font-weight:800;font-stretch:112%;border:2px solid var(--line);border-bottom:6px solid var(--tc)}
+.team.on{background:var(--tc);border-color:var(--tc);color:var(--tt)}
+.team.on:disabled{opacity:1}
+.team.on::before{content:"✓";margin-right:6px;font-size:.85em}
+.cf{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.cd{font-weight:700;color:var(--ink)}
+.np{color:var(--red);font-weight:700}
+.ok{color:var(--win);font-weight:700}
+/* who picked what */
+.split{display:flex;height:28px;margin:8px 0 2px;font-size:13px;font-weight:700;overflow:hidden;gap:2px}
+.split span{flex-basis:0;min-width:3.2em;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 4px}
+.split .none{background:var(--soft);color:var(--mut);font-weight:600}
+details{font-size:14px;margin:2px 0 6px}
+summary{cursor:pointer;color:var(--mut);min-height:32px;display:flex;align-items:center}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{font-size:13px;padding:3px 8px;background:var(--soft);border-radius:2px}
-.chip.w{background:light-dark(#dff5e8,#0f2f1d);color:var(--win)}
+.chip.w{background:var(--winsoft);color:var(--win)}
 .chip.l{background:var(--redsoft);color:var(--lose)}
+/* next pick */
+.nx{border:3px solid var(--red);padding:12px 14px;margin:16px 0 4px;max-width:680px}
+.nx .k{font-size:13px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.04em}
+.nx.done{border-color:var(--win)}.nx.done .k{color:var(--win)}
+.nx p{margin:2px 0}
+.tip{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);padding:10px 12px;margin:16px 0;font-size:14px}
+.tip button{min-height:36px;padding:4px 12px}
+.tip .x{border:0;background:none;font-size:20px;padding:4px 8px;color:var(--mut)}
+/* standings */
+.board{border-top:2px solid var(--ink)}
+.bh,.br{display:grid;grid-template-columns:2em 1fr auto;gap:8px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.bh{font-size:13px;color:var(--mut);padding-block:6px}
+.br.you{background:var(--soft)}
+.br .rk{font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.br small{display:block;color:var(--mut);font-size:13px}
+.br .bal{font-weight:800;font-variant-numeric:tabular-nums;font-size:17px}
+.pay{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.pay b{font-variant-numeric:tabular-nums}
+.seg.on{background:var(--ink);color:var(--bg)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pos{color:var(--win);font-weight:700}.neg{color:var(--lose);font-weight:700}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0}
-.big div{border-top:4px solid var(--ink);padding-top:8px}
-.big b{display:block;font-size:40px;line-height:1.05;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
-.big span{font-size:14px;color:var(--mut)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 16px;margin:14px 0}
+.big div{border-top:4px solid var(--ink);padding-top:6px}
+.big b{display:block;font-size:34px;line-height:1.05;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+.big span{font-size:13px;color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 ol.rules{padding-left:1.4em;max-width:70ch}ol.rules li{margin:8px 0}
-.empty{padding:40px 0;color:var(--mut);font-size:18px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-weight:600;z-index:9;max-width:90vw}
+.empty{padding:32px 0;color:var(--mut);font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--nav));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-weight:600;z-index:9;max-width:90vw}
 .hidden{display:none!important}
 .rem{border-top:4px solid var(--wa);padding:12px 0;margin-bottom:12px}
 .ph{width:11em}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+/* phones: bottom tab bar, tighter layout */
+@media(max-width:700px){
+  :root{--nav:calc(62px + env(safe-area-inset-bottom))}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:8;gap:0;border:0;border-top:1px solid var(--line);background:var(--bg);padding:0 0 env(safe-area-inset-bottom);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;overflow:visible}
+  nav a{flex-direction:column;gap:2px;padding:8px 2px 6px;font-size:11.5px;border:0;margin:0;min-height:62px;justify-content:center;color:var(--mut)}
+  nav a[aria-current=page]{color:var(--red)}
+  nav svg{display:block}
+  .big{grid-template-columns:1fr 1fr}.big b{font-size:26px}
+  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="wrap">
   <div class="top"><h1>IPL prediction league</h1><div class="me" id="me">Loading…</div></div>
-  <nav>
-    <a href="#picks">Make picks</a><a href="#standings">Standings</a><a href="#results">Results</a><a href="#rules">Rules</a><a href="#admin" id="navAdmin" class="hidden">Admin</a>
+  <nav aria-label="Sections">
+    <a href="#picks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.2 9.6"/></svg><span>Picks</span></a><a href="#standings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span>Standings</span></a><a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Results</span></a><a href="#rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5M9.5 16h3"/></svg><span>Rules</span></a><a href="#admin" id="navAdmin" class="hidden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Admin</span></a>
   </nav>
 </div></header>
 <main class="wrap">
   <div id="status" class="banner hidden"></div>
 
   <section id="v-picks">
+    <div id="next"></div>
+    <div id="installTip" class="tip hidden"></div>
     <div id="intlBox" class="hidden">
       <h2>INTL matches</h2>
-      <p class="note">India v Sri Lanka. Kept separate from the IPL, with their own standings. ₹50 a match. Picks close at the start time: 2:00 PM IST for ODIs and 7:00 PM IST for T20Is.</p>
+      <p class="note">India v Sri Lanka · ₹50 each · own standings</p>
       <div id="intlUp" class="grid"></div>
     </div>
     <h2>IPL matches</h2>
-    <p class="note">Tap a team to pick it. You can change your pick as often as you like until the cutoff: 3:30 PM IST for afternoon IPL matches and 7:30 PM IST for evening IPL matches, even if the match starts late. No pick at the cutoff means you lose that match. The cutoff is checked by the league database's own clock, not your phone's.</p>
+    <p class="note">Tap a team to pick. Change it as often as you like before the cutoff. <a href="#rules">How cutoffs work</a></p>
     <div id="upcoming" class="grid"></div>
     <p><button id="moreUp" class="hidden">Show all upcoming matches</button></p>
   </section>
@@ -97,15 +148,15 @@ ol.rules{padding-left:1.4em;max-width:70ch}ol.rules li{margin:8px 0}
     <h2>Standings</h2>
     <div class="row hidden" id="catSw" role="group" aria-label="Which matches"><button data-cat="ipl">IPL 2027</button><button data-cat="intl">INTL matches</button></div>
     <div class="big" id="kpis"></div>
-    <div class="scroll"><table class="stack" id="tbl"></table></div>
+    <div class="board" id="tbl"></div>
     <h2>Final settlement</h2>
-    <p class="note">Under Rule 9, money changes hands once, after the final. These are the fewest payments that settle everyone's current balance.</p>
+    <p class="note">Money changes hands once, after the final. These are the fewest payments that settle everyone's balance so far.</p>
     <div id="settle"></div>
   </section>
 
   <section id="v-results" class="hidden">
     <h2>Results and payouts</h2>
-    <div id="resList"></div>
+    <div id="resList" class="grid"></div>
   </section>
 
   <section id="v-rules" class="hidden">
@@ -132,6 +183,8 @@ ol.rules{padding-left:1.4em;max-width:70ch}ol.rules li{margin:8px 0}
       <li>Every player on the roster is counted in every completed match, so a player added mid-season automatically loses the earlier ones (Rule 13).</li>
       <li>Payouts are shown to the paisa, for example ₹400 ÷ 3 = ₹133.33 each.</li>
       <li>Before the cutoff, everyone sees how many players have picked but not which team. After the cutoff, all picks are shown.</li>
+      <li>Cutoffs: 3:30 PM IST for afternoon IPL matches and 7:30 PM IST for evening ones, even if the match starts late. The time is checked by the league database's clock, not your phone's.</li>
+      <li>INTL matches (India v Sri Lanka) are ₹50 each and close at the start time: 2:00 PM IST for ODIs and 7:00 PM IST for T20Is. They have their own standings and never mix with the IPL money.</li>
     </ol>
   </section>
 
@@ -139,6 +192,8 @@ ol.rules{padding-left:1.4em;max-width:70ch}ol.rules li{margin:8px 0}
     <h2>WhatsApp reminders</h2>
     <p class="note">Players who haven't picked yet for matches closing in the next 36 hours. Each green button opens WhatsApp with the reminder and the player's personal link already typed; you press send.</p>
     <div id="reminders"></div>
+    <h3>Automatic reminders</h3>
+    <div id="autoRem"></div>
 
     <h2>Set results</h2>
     <p class="note">Matches past their cutoff without a result. Pick the winner, or "No result" for an abandoned match.</p>
@@ -183,6 +238,12 @@ const inr=x=>{const v=Math.round(x*100)/100;return(v<0?'−':'')+'₹'+Math.abs(
 const S={matches:{},players:[],picks:{},counts:{},me:null,admin:false,adm:null,skew:0,showAllUp:false,cat:'ipl',preview:null,loaded:false};
 const now=()=>Date.now()+S.skew;
 const TEAMS=['CSK','DC','GT','KKR','LSG','MI','PBKS','RCB','RR','SRH'];
+// Team colours (colour only, no logos).
+const TC={CSK:'#f9cd05',DC:'#1a55b8',GT:'#2d4b80',KKR:'#5b3a91',LSG:'#00a3e0',MI:'#004ba0',PBKS:'#d71920',RCB:'#c8102e',RR:'#e4198a',SRH:'#f26522',IND:'#1565c0',SL:'#f2b705'};
+const col=t=>TC[t]||'#555';
+const txt=t=>{const h=col(t).slice(1),[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*r+.7152*g+.0722*b>.55?'#111':'#fff'};
+const tvars=t=>`--tc:${col(t)};--tt:${txt(t)}`;
+const sign=x=>(x>0?'+':'')+inr(x);
 const isTbd=m=>/^TBD/i.test(m.t1)||/^TBD/i.test(m.t2);
 const pids=()=>S.players.map(p=>p.id);
 const name=id=>S.players.find(p=>p.id===id)?.name||'Player';
@@ -191,6 +252,8 @@ const fmtDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UT
 const slotTime=s=>s==='afternoon'?'3:30 PM':'7:30 PM';
 const timeOf=m=>{if(!m.time)return slotTime(m.slot);const[h,mi]=m.time.split(':').map(Number);return`${(h+11)%12+1}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 const label=m=>isIntl(m)?String(m.stage).replace(/^INTL\s*/i,'')+' (INTL)':'Match '+m.no;
+const title=m=>isIntl(m)?String(m.stage).replace(/^INTL\s*/i,''):stageKey(m.stage)==='league'?'Match '+m.no:m.stage;
+const dshort=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).replace(',','')};
 const short=m=>isIntl(m)?String(m.stage).replace(/^INTL\s*/i,'')+':':m.no+'.';
 const inCat=m=>S.cat==='intl'?isIntl(m):!isIntl(m);
 const istToday=()=>new Date(now()+5.5*3600e3).toISOString().slice(0,10);
@@ -206,7 +269,9 @@ const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},
 const qs=new URLSearchParams(location.search);let justAdmin=false;
 if(qs.get('p')){store.set('ipl_pt',qs.get('p').trim())}
 if(qs.get('admin')){store.set('ipl_ak',qs.get('admin').trim());justAdmin=true}
-if(qs.has('p')||qs.has('admin'))history.replaceState(null,'',location.pathname+(justAdmin?'#admin':location.hash));
+// The player's link stays in the address bar (so a home-screen icon opens signed in); the admin key never does.
+function setUrl(){const t=store.get('ipl_pt');history.replaceState(null,'',location.pathname+(t?'?p='+encodeURIComponent(t):'')+(justAdmin?'#admin':location.hash))}
+setUrl();
 const PT=()=>store.get('ipl_pt'),AK=()=>store.get('ipl_ak');
 async function rpc(fn,args){
   const h={'Content-Type':'application/json',apikey:KEY};if(!KEY.startsWith('sb_'))h.Authorization='Bearer '+KEY;
@@ -219,7 +284,7 @@ const adm=(op,body)=>rpc('admin_action',{p_admin:AK(),p_op:op,p_body:body||{}}).
 async function refresh(){
   if(!CONFIGURED){status('Setup needed: put your Supabase project address and key in config.js. See the README.');$('me').textContent='';return}
   try{const j=await rpc('league_state',{p_token:PT()||null,p_admin:AK()||null});
-    if(j.badLink){store.set('ipl_pt','');toast('That personal link no longer works. Ask the admin for your new link.')}
+    if(j.badLink){store.set('ipl_pt','');setUrl();toast('That personal link no longer works. Ask the admin for your new link.')}
     if(AK()&&!j.admin){store.set('ipl_ak','');if(justAdmin)toast('Wrong admin key');justAdmin=false}S.skew=j.now-Date.now();S.matches={};j.matches.forEach(m=>S.matches[m.id]=m);
     Object.assign(S,{players:j.players,picks:j.picks,counts:j.counts,me:j.me,admin:j.admin,loaded:true});
     if(S.admin)S.adm=await rpc('admin_data',{p_admin:AK()});status('');render()}
@@ -236,23 +301,48 @@ function render(){
   $('navAdmin').classList.toggle('hidden',!S.admin);route();
   $('me').innerHTML=S.me?`Playing as <b>${esc(S.me.name)}</b>`:S.admin?'<b>Admin</b>':'Open your personal link to make picks';
   renderUpcoming();renderStandings();renderResults();
-  if(S.admin&&!$('v-admin').contains(document.activeElement))renderAdmin();
+  const ae=document.activeElement;if(S.admin&&!($('v-admin').contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))renderAdmin();
 }
+
+function teamBtn(m,x,mine,dis){return`<button class="team${mine===x?' on':''}" style="${tvars(x)}" data-pick="${esc(m.id)}" data-t="${esc(x)}" ${dis?'disabled':''} aria-pressed="${mine===x}">${esc(isTbd(m)?'TBD':x)}</button>`}
+
+// Bar of how everyone picked, with names behind "Who picked what".
+function split(m,ps,res){
+  const c={},none=[];ps.forEach(p=>{const x=pickOf(S.picks,p,m);if(x)c[x]=(c[x]||0)+1;else none.push(p)});
+  const seg=t=>c[t]?`<span style="flex-grow:${c[t]};background:${col(t)};color:${txt(t)}">${esc(t)} ${c[t]}</span>`:'';
+  const aria=[m.t1,m.t2].map(t=>`${t} ${c[t]||0}`).join(', ')+(none.length?`, ${none.length} no pick`:'');
+  const chip=p=>{const x=pickOf(S.picks,p,m),cls=!res||res==='NR'?(x?'':' l'):x===res?' w':' l';return`<span class="chip${cls}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`};
+  return`<div class="split" role="img" aria-label="${esc(aria)}">${seg(m.t1)}${seg(m.t2)}${none.length?`<span class="none" style="flex-grow:${none.length}">${none.length} none</span>`:''}</div>
+    <details><summary>Who picked what</summary><div class="picks">${ps.map(chip).join('')}</div></details>`}
 
 function card(m,t,ps,me){
   const cut=cutoffOf(m),locked=t>=cut,tbd=isTbd(m),mine=me?pickOf(S.picks,me,m):null,cnt=S.counts[m.id]||0;
-  const btn=x=>`<button class="team${mine===x?' on':''}" data-pick="${esc(m.id)}" data-t="${esc(x)}" ${locked||!me||tbd?'disabled':''} aria-pressed="${mine===x}">${esc(tbd?'TBD':x)}</button>`;
-  const info=tbd&&!locked?'<p class="note">Teams not decided yet. Picks open once the admin sets them.</p>'
-    :locked?`<div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);return`<span class="chip${x?'':' l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div>`
-    :`<p class="note">${cnt} of ${ps.length} players have picked${me&&!mine?' · <b class="stake">you haven\'t picked</b>':''}</p>`;
+  const foot=tbd&&!locked?'<span>Teams not decided yet</span>'
+    :locked?(me?(mine?`<span>Your pick: <b>${esc(mine)}</b></span>`:'<span class="np">You didn\'t pick</span>'):'<span>Picks closed</span>')
+    :`<span>${me&&!mine?'<span class="np">Not picked</span> · ':''}${cnt}/${ps.length} picked</span>`;
   return`<article class="card${!locked&&cut-t<6*3600e3?' live':''}">
-    <div class="meta"><b>${esc(label(m))}</b><span>${fmtDate(m.date)}, ${timeOf(m)}</span>${m.venue?`<span>${esc(m.venue)}</span>`:''}<span class="stake">${inr(stakeOf(m))}${!['league','intl'].includes(stageKey(m.stage))?' · '+esc(m.stage):''}</span></div>
-    <div class="vs">${btn(m.t1)}<span>v</span>${btn(m.t2)}</div>
-    <div class="meta"><span class="cd" data-cut="${cut}">${locked?'Locked: picks closed':left(cut-t)}</span>${mine?`<span>Your pick: <b>${esc(mine)}</b></span>`:''}</div>
-    ${info}</article>`}
+    <div class="ch"><b>${esc(title(m))}</b><span>${dshort(m.date)} · ${timeOf(m)}</span><span class="stake">${inr(stakeOf(m))}</span>${m.venue?`<span class="venue">${esc(m.venue)}</span>`:''}</div>
+    <div class="vs">${teamBtn(m,m.t1,mine,locked||!me||tbd)}<span>v</span>${teamBtn(m,m.t2,mine,locked||!me||tbd)}</div>
+    <div class="cf"><span class="cd" data-cut="${cut}">${locked?'Locked':left(cut-t)}</span>${foot}</div>
+    ${locked&&!tbd?split(m,ps):''}</article>`}
+
+// The one thing most visits are for: the next match you still have to pick.
+function renderNext(open,t,me){
+  const box=$('next');
+  if(!S.loaded||(!me&&S.admin)){box.innerHTML='';return}
+  if(!me){box.innerHTML='<div class="nx"><div class="k">Welcome</div><p><b>Open your personal link to play.</b> Ask the admin to send it to you on WhatsApp.</p></div>';return}
+  const pickable=open.filter(m=>!isTbd(m)&&cutoffOf(m)>t),todo=pickable.filter(m=>!pickOf(S.picks,me,m));
+  if(!todo.length){box.innerHTML=pickable.length?`<div class="nx done"><div class="k">All set</div><p>You've picked every open match. Next cutoff: <b>${esc(label(pickable[0]))}</b>, <span class="cd" data-cut="${cutoffOf(pickable[0])}">${left(cutoffOf(pickable[0])-t)}</span>.</p></div>`:'';return}
+  const m=todo[0],cut=cutoffOf(m),week=todo.filter(x=>cutoffOf(x)-t<7*864e5).length-1;
+  box.innerHTML=`<div class="nx"><div class="k">Your next pick</div>
+    <p><b>${esc(label(m))}</b> · ${dshort(m.date)} · closes ${timeOf(m)} · <span class="cd" data-cut="${cut}">${left(cut-t)}</span></p>
+    <div class="vs">${teamBtn(m,m.t1,null,false)}<span>v</span>${teamBtn(m,m.t2,null,false)}</div>
+    ${week>0?`<p class="note">${week} more match${week===1?'':'es'} this week still need${week===1?'s':''} your pick.</p>`:''}</div>`;
+}
 
 function renderUpcoming(){
   const t=now(),ps=pids(),me=S.me&&S.me.id,open=sorted().filter(m=>!m.result&&cutoffOf(m)>t-6*3600e3).sort((a,b)=>cutoffOf(a)-cutoffOf(b)||a.no-b.no);
+  renderNext(open,t,me);
   const intl=open.filter(isIntl),list=open.filter(m=>!isIntl(m)),ups=S.showAllUp?list:list.slice(0,8);
   $('intlBox').classList.toggle('hidden',!intl.length);
   $('intlUp').innerHTML=intl.map(m=>card(m,t,ps,me)).join('');
@@ -269,19 +359,24 @@ function renderStandings(){
   $('catSw').classList.toggle('hidden',!hasIntl);document.querySelectorAll('[data-cat]').forEach(b=>{b.classList.add('seg');b.classList.toggle('on',b.dataset.cat===S.cat);b.setAttribute('aria-pressed',b.dataset.cat===S.cat)});
   const cm=sorted().filter(inCat),ps=pids(),{bal,st}=balances(),done=cm.filter(m=>m.result).length,total=cm.length,me=S.me&&S.me.id;
   const pot=cm.reduce((a,m)=>{const r=settle(m,ps,S.picks);return a+(r.status==='done'?r.losers.length*r.stake:0)},0);
-  $('kpis').innerHTML=`<div><b>${done}<small style="font-size:20px"> / ${total}</small></b><span>matches settled</span></div><div><b>${ps.length}</b><span>players</span></div><div><b>${inr(pot)}</b><span>won so far, in total</span></div>${me?`<div><b class="${bal[me]>=0?'pos':'neg'}">${inr(bal[me]||0)}</b><span>your balance</span></div>`:''}`;
+  const rankOf=p=>1+ps.filter(q=>Math.round(bal[q]*100)>Math.round(bal[p]*100)).length,rank=me?rankOf(me):0;
+  $('kpis').innerHTML=`${me?`<div><b class="${bal[me]>0?'pos':bal[me]<0?'neg':''}">${sign(bal[me]||0)}</b><span>your balance</span></div><div><b>${done?'#'+rank:'–'}<small style="font-size:.55em"> of ${ps.length}</small></b><span>your position</span></div>`:`<div><b>${ps.length}</b><span>players</span></div>`}<div><b>${done}<small style="font-size:.55em"> / ${total}</small></b><span>matches settled</span></div><div><b>${inr(pot)}</b><span>won so far, in total</span></div>`;
   const rows=[...ps].sort((a,b)=>bal[b]-bal[a]);
-  $('tbl').innerHTML=`<thead><tr><th>#</th><th>Player</th><th class="n">Won</th><th class="n">Lost</th><th class="n">Hit rate</th><th class="n">Balance</th></tr></thead><tbody>${rows.map((p,i)=>{const s=st[p],n=s.w+s.l;return`<tr><td>${i+1}</td><td><b>${esc(name(p))}</b>${p===me?' (you)':''}</td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${n?Math.round(s.w/n*100)+'%':'–'}</td><td class="n ${bal[p]>0?'pos':bal[p]<0?'neg':''}">${inr(bal[p])}</td></tr>`}).join('')}</tbody>`;
+  $('tbl').innerHTML=`<div class="bh"><span>#</span><span>Player · won–lost · hit rate</span><span>Balance</span></div>${rows.map((p,i)=>{const s=st[p],n=s.w+s.l;return`<div class="br${p===me?' you':''}"><span class="rk">${rankOf(p)}</span><span><b>${esc(name(p))}</b>${p===me?' (you)':''}<small>${s.w}–${s.l}${n?' · '+Math.round(s.w/n*100)+'%':''}</small></span><span class="bal ${bal[p]>0?'pos':bal[p]<0?'neg':''}">${sign(bal[p])}</span></div>`}).join('')}`;
   const t=transfers(bal);
-  $('settle').innerHTML=t.length?`<table class="stack"><thead><tr><th>Pays</th><th>To</th><th class="n">Amount</th></tr></thead><tbody>${t.map(x=>`<tr><td>${esc(name(x.from))}</td><td>${esc(name(x.to))}</td><td class="n"><b>${inr(x.amt)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">Everyone is square right now.</p>';
+  $('settle').innerHTML=t.length?`<div class="board">${t.map(x=>`<div class="pay"><span>${esc(name(x.from))} <span class="note">pays</span> ${esc(name(x.to))}</span><b>${inr(x.amt)}</b></div>`).join('')}</div>`:'<p class="note">Everyone is square right now.</p>';
 }
 
 function renderResults(){
-  const ps=pids(),list=sorted().filter(m=>m.result).reverse();
+  const ps=pids(),me=S.me&&S.me.id,list=sorted().filter(m=>m.result).sort((a,b)=>cutoffOf(b)-cutoffOf(a));
   if(!list.length){$('resList').innerHTML='<p class="empty">No results yet.</p>';return}
-  $('resList').innerHTML=`<table class="stack"><thead><tr><th>Match</th><th>Winner</th><th>Payout</th><th>Picks</th></tr></thead><tbody>${list.map(m=>{const r=settle(m,ps,S.picks);
+  $('resList').innerHTML=list.map(m=>{const r=settle(m,ps,S.picks);
     const pay=r.status==='nr'?'No result, nothing moves':r.status==='allwin'?'Everyone picked right, nothing moves':r.status==='alllose'?'Nobody picked right, nothing moves':`${r.winners.length} won ${inr(r.share)} each · ${r.losers.length} lost ${inr(r.stake)}`;
-    return`<tr><td><b>${esc(short(m))} ${esc(m.t1)} v ${esc(m.t2)}</b><div class="note">${fmtDate(m.date)} · ${inr(stakeOf(m))}</div></td><td><b>${m.result==='NR'?'No result':esc(m.result)}</b></td><td>${pay}</td><td><div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);const w=m.result!=='NR'&&x===m.result;return`<span class="chip ${m.result==='NR'?'':w?'w':'l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div></td></tr>`}).join('')}</tbody></table>`;
+    const mine=me?pickOf(S.picks,me,m):null,d=me?r.delta[me]||0:0;
+    const you=me?`<p class="note">You: ${mine?'picked '+esc(mine):'no pick'} · <span class="${d>0?'pos':d<0?'neg':''}">${d?sign(d):'₹0'}</span></p>`:'';
+    return`<article class="card"><div class="ch"><b>${esc(title(m))}</b><span>${esc(m.t1)} v ${esc(m.t2)} · ${dshort(m.date)}</span><span class="stake">${inr(stakeOf(m))}</span></div>
+      <p style="margin:6px 0 2px"><b>${m.result==='NR'?'No result':esc(m.result)+' won'}</b> · <span class="note">${pay}</span></p>${you}
+      ${split(m,ps,m.result)}</article>`}).join('');
 }
 
 // ---------- admin ----------
@@ -305,6 +400,7 @@ function renderAdmin(){
       (ids.length?`<table class="stack"><thead><tr><th>Player</th><th>Missing</th><th></th></tr></thead><tbody>${ids.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${due[p.id].map(label).join(', ')}</td><td>${p.phone?`<a class="btn wa" href="${esc(wa(p.phone,remindMsg(p,due[p.id])))}" target="_blank" rel="noopener">Remind on WhatsApp</a>`:'<span class="note">No number saved</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Everyone has picked. Nice.</p>');
     S.groupMsg=group;
   }
+  renderAuto(A.auto);
   // results
   const pend=sorted().filter(m=>!m.result&&cutoffOf(m)<=t);
   $('pendingRes').innerHTML=pend.length?`<table class="stack"><thead><tr><th>Match</th><th>Date</th><th>Result</th></tr></thead><tbody>${pend.map(m=>`<tr><td><b>${esc(short(m))} ${esc(m.t1)} v ${esc(m.t2)}</b></td><td>${fmtDate(m.date)}, ${timeOf(m)}</td><td>${resSelect(m)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing waiting for a result.</p>';
@@ -318,6 +414,19 @@ function renderAdmin(){
   $('allMatches').innerHTML=`<table class="stack"><thead><tr><th>No</th><th>Match</th><th>Date</th><th>Stage</th><th>Result</th><th></th></tr></thead><tbody>${sorted().map(m=>`<tr><td>${isIntl(m)?'INTL':m.no}</td><td>${esc(m.t1)} v ${esc(m.t2)}${m.venue?`<div class="note">${esc(m.venue)}</div>`:''}</td><td>${fmtDate(m.date)}, ${timeOf(m)}</td><td>${esc(m.stage)} (${inr(stakeOf(m))})</td><td>${resSelect(m)}</td><td><button data-del="${esc(m.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`;
 }
 
+function renderAuto(au){
+  if(!au)return;
+  const hhmm=m=>m>=60?`${m/60} hour${m===60?'':'s'}`:`${m} minutes`;
+  if(!au.configured){$('autoRem').innerHTML='<p class="note">Not set up yet. Follow "Automatic reminders" in the README to connect a WhatsApp Business number. Until then, use the buttons above.</p>';return}
+  const withPhone=S.adm.players.filter(p=>p.phone);
+  const st=s=>s==null?'<span class="note">Sending…</span>':s>=200&&s<300?'<span class="pos">Sent</span>':'<span class="neg">Failed</span>';
+  const kind={first:'First reminder',last:'Last call',test:'Test'};
+  $('autoRem').innerHTML=`<div class="rem"><p style="margin:0 0 8px"><b>${au.enabled?'On':'Off'}.</b> ${au.enabled?`Every 10 minutes, the league's WhatsApp number messages anyone with a saved number who hasn't picked: ${hhmm(au.firstMin)} before the cutoff, and again ${hhmm(au.lastMin)} before.`:'No automatic messages are sent.'}</p>
+    <div class="row"><button data-auto="${au.enabled?'off':'on'}" class="${au.enabled?'':'pri'}">${au.enabled?'Turn off':'Turn on'}</button>
+    <select id="autoTestP" aria-label="Player to send a test to">${withPhone.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button id="autoTest"${withPhone.length?'':' disabled'}>Send a test</button></div></div>
+    ${au.log.length?`<table class="stack"><thead><tr><th>When</th><th>Player</th><th>Match</th><th>Type</th><th>Status</th></tr></thead><tbody>${au.log.map(l=>`<tr><td>${new Date(l.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td>${esc(l.player||'Removed player')}</td><td>${esc(l.match)}</td><td>${kind[l.kind]||esc(l.kind)}</td><td>${st(l.status)}${l.error?`<div class="note">${esc(l.error)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No automatic messages sent yet.</p>'}`;
+}
+
 function confirm2(b,label){if(b.dataset.sure==='1')return true;b.dataset.sure='1';const o=b.textContent;b.textContent=label;setTimeout(()=>{b.dataset.sure='';b.textContent=o},4000);return false}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Could not copy')}}
 
@@ -326,6 +435,8 @@ document.addEventListener('click',async e=>{
   try{
     if(b.dataset.pick){const m=S.matches[b.dataset.pick],t=b.dataset.t;b.disabled=true;
       await rpc('make_pick',{p_token:PT(),p_match:m.id,p_team:t});toast(`Saved: ${t} for ${label(m)}`);return refresh()}
+    if(b.dataset.auto){await adm('autoEnable',{on:b.dataset.auto==='on'});return toast(b.dataset.auto==='on'?'Automatic reminders on':'Automatic reminders off')}
+    if(b.id==='autoTest'){await adm('autoTest',{id:$('autoTestP').value});return toast('Test sent. Its status appears below within a minute.')}
     if(b.id==='signout'){store.set('ipl_pt','');store.set('ipl_ak','');location.replace(location.pathname);return}
     if(b.id==='backup'){const j=await rpc('admin_backup',{p_admin:AK()});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'}));a.download=`ipl-league-backup-${istToday()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return toast('Backup downloaded')}
     if(b.dataset.cat){S.cat=b.dataset.cat;return renderStandings()}
@@ -356,9 +467,23 @@ document.addEventListener('change',async e=>{
   }catch(err){toast(err.message);refresh()}
 });
 
-setInterval(()=>{const t=now();let relock=false;document.querySelectorAll('[data-cut]').forEach(e=>{const c=+e.dataset.cut;if(c<=t&&!e.textContent.startsWith('Locked'))relock=true;else if(c>t)e.textContent=left(c-t)});if(relock)refresh()},20e3);
+setInterval(()=>{const t=now();let relock=false;document.querySelectorAll('[data-cut]').forEach(e=>{const c=+e.dataset.cut;if(c<=t&&e.textContent!=='Locked')relock=true;else if(c>t)e.textContent=left(c-t)});if(relock)refresh()},20e3);
 setInterval(()=>{if(!document.hidden)refresh()},30e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+// "Add to Home Screen" hint for phones (hidden once installed or dismissed).
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showTip()});
+function showTip(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone||store.get('ipl_tip')||!matchMedia('(max-width:700px)').matches)return;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('installTip').innerHTML=`<span>${installEvt?'Get the league on your home screen, like an app.':ios?'Add the league to your home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.':'Add the league to your home screen: open the browser menu ⋮, then <b>Add to Home screen</b>.'}</span>${installEvt?'<button id="installBtn" class="pri">Install</button>':''}<button class="x" id="tipX" aria-label="Hide this tip">×</button>`;
+  $('installTip').classList.remove('hidden');
+}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='tipX'){store.set('ipl_tip','1');$('installTip').classList.add('hidden')}
+  if(e.target.id==='installBtn'&&installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted'){store.set('ipl_tip','1');$('installTip').classList.add('hidden')}else showTip()}
+});
+showTip();
 route();refresh();
 }
 </script>
