@@ -12,7 +12,7 @@ Players need no account. Each player opens their own personal link once.
 |---|---|
 | `index.html`, `logic.js` | The app page |
 | `config.js` | Your Supabase address and key (you fill this in) |
-| `supabase-setup.sql` | Creates the database, the rules, the 12 players and the 74 matches |
+| `supabase-setup.sql` | Creates the database, the rules, the 12 players, the 74 IPL matches and 5 INTL test matches |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
 Nothing in these files is secret, so the GitHub repo can be public. The admin key and the players' personal links exist only inside your Supabase database.
@@ -47,6 +47,22 @@ Nothing in these files is secret, so the GitHub repo can be public. The admin ke
 2. Under **Paste the contact list**, paste one `Name, number` per line, then press **Save numbers**.
 3. Press **Send link** next to each player. WhatsApp opens with their personal link already typed in, and you press send.
 4. Share the plain site address in your WhatsApp group so everyone can see standings and results.
+
+## INTL test matches (India v Sri Lanka, December 2026)
+The setup script also adds 5 international matches, so you can try the app before the IPL starts:
+
+| Match | Date | Picks close (IST) | Venue |
+|---|---|---|---|
+| 2nd ODI | Wed 16 Dec | 2:00 PM | Bengaluru |
+| 3rd ODI | Sat 19 Dec | 2:00 PM | Ahmedabad |
+| 1st T20I | Tue 22 Dec | 7:00 PM | Rajkot |
+| 2nd T20I | Thu 24 Dec | 7:00 PM | Cuttack |
+| 3rd T20I | Sun 27 Dec | 7:00 PM | Pune |
+
+- They appear in their own **INTL matches** section at the top of **Make picks**. They're ₹50 each.
+- Under **Standings**, the **IPL 2027** / **INTL matches** buttons switch between the two standings. INTL money never mixes into the IPL balances.
+- They're kept apart from the IPL schedule, which is unchanged.
+- Delete them from **Admin → All matches** once the test is over. Running the setup script again would add them back.
 
 ## Day to day
 - **Reminders:** the Admin tab lists who hasn't picked for matches closing in the next 36 hours. Each **Remind on WhatsApp** button opens WhatsApp with the reminder already typed. **Send to group** prepares one message for the group.

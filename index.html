@@ -44,6 +44,7 @@ textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;fo
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin:12px 0}
 .vs span{align-self:center;color:var(--mut);font-weight:700}
 .team{min-height:64px;font-size:22px;font-weight:800;font-stretch:112%;border:2px solid var(--line)}
+.seg.on{background:var(--ink);color:var(--bg)}
 .team.on{border-color:var(--red);background:var(--red);color:#fff}
 .cd{font-weight:700}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -81,14 +82,20 @@ ol.rules{padding-left:1.4em;max-width:70ch}ol.rules li{margin:8px 0}
   <div id="status" class="banner hidden"></div>
 
   <section id="v-picks">
-    <h2>Upcoming matches</h2>
-    <p class="note">Tap a team to pick it. You can change your pick as often as you like until the cutoff: 3:30 PM IST for afternoon matches and 7:30 PM IST for evening matches, even if the match starts late. No pick at the cutoff means you lose that match. The cutoff is checked by the league database's own clock, not your phone's.</p>
+    <div id="intlBox" class="hidden">
+      <h2>INTL matches</h2>
+      <p class="note">India v Sri Lanka. Kept separate from the IPL, with their own standings. ₹50 a match. Picks close at the start time: 2:00 PM IST for ODIs and 7:00 PM IST for T20Is.</p>
+      <div id="intlUp" class="grid"></div>
+    </div>
+    <h2>IPL matches</h2>
+    <p class="note">Tap a team to pick it. You can change your pick as often as you like until the cutoff: 3:30 PM IST for afternoon IPL matches and 7:30 PM IST for evening IPL matches, even if the match starts late. No pick at the cutoff means you lose that match. The cutoff is checked by the league database's own clock, not your phone's.</p>
     <div id="upcoming" class="grid"></div>
     <p><button id="moreUp" class="hidden">Show all upcoming matches</button></p>
   </section>
 
   <section id="v-standings" class="hidden">
     <h2>Standings</h2>
+    <div class="row hidden" id="catSw" role="group" aria-label="Which matches"><button data-cat="ipl">IPL 2027</button><button data-cat="intl">INTL matches</button></div>
     <div class="big" id="kpis"></div>
     <div class="scroll"><table class="stack" id="tbl"></table></div>
     <h2>Final settlement</h2>
@@ -169,11 +176,11 @@ Akshay Nanda, +91 98xxx xxxxx"></textarea>
 <script src="logic.js"></script>
 <script>
 {
-const {stakeOf,cutoffOf,pickOf,settle,transfers,parseCsv,stageKey}=window.L;
+const {stakeOf,cutoffOf,pickOf,settle,transfers,parseCsv,stageKey,isIntl}=window.L;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=x=>{const v=Math.round(x*100)/100;return(v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
-const S={matches:{},players:[],picks:{},counts:{},me:null,admin:false,adm:null,skew:0,showAllUp:false,preview:null,loaded:false};
+const S={matches:{},players:[],picks:{},counts:{},me:null,admin:false,adm:null,skew:0,showAllUp:false,cat:'ipl',preview:null,loaded:false};
 const now=()=>Date.now()+S.skew;
 const TEAMS=['CSK','DC','GT','KKR','LSG','MI','PBKS','RCB','RR','SRH'];
 const isTbd=m=>/^TBD/i.test(m.t1)||/^TBD/i.test(m.t2);
@@ -182,6 +189,10 @@ const name=id=>S.players.find(p=>p.id===id)?.name||'Player';
 const sorted=()=>Object.values(S.matches).sort((a,b)=>a.no-b.no);
 const fmtDate=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};
 const slotTime=s=>s==='afternoon'?'3:30 PM':'7:30 PM';
+const timeOf=m=>{if(!m.time)return slotTime(m.slot);const[h,mi]=m.time.split(':').map(Number);return`${(h+11)%12+1}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const label=m=>isIntl(m)?String(m.stage).replace(/^INTL\s*/i,'')+' (INTL)':'Match '+m.no;
+const short=m=>isIntl(m)?String(m.stage).replace(/^INTL\s*/i,'')+':':m.no+'.';
+const inCat=m=>S.cat==='intl'?isIntl(m):!isIntl(m);
 const istToday=()=>new Date(now()+5.5*3600e3).toISOString().slice(0,10);
 function left(ms){if(ms<=0)return'Locked';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h left`:h?`${h}h ${mm}m left`:`${mm}m left`}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add('hidden'),2600)}
@@ -228,31 +239,36 @@ function render(){
   if(S.admin&&!$('v-admin').contains(document.activeElement))renderAdmin();
 }
 
+function card(m,t,ps,me){
+  const cut=cutoffOf(m),locked=t>=cut,tbd=isTbd(m),mine=me?pickOf(S.picks,me,m):null,cnt=S.counts[m.id]||0;
+  const btn=x=>`<button class="team${mine===x?' on':''}" data-pick="${esc(m.id)}" data-t="${esc(x)}" ${locked||!me||tbd?'disabled':''} aria-pressed="${mine===x}">${esc(tbd?'TBD':x)}</button>`;
+  const info=tbd&&!locked?'<p class="note">Teams not decided yet. Picks open once the admin sets them.</p>'
+    :locked?`<div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);return`<span class="chip${x?'':' l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div>`
+    :`<p class="note">${cnt} of ${ps.length} players have picked${me&&!mine?' · <b class="stake">you haven\'t picked</b>':''}</p>`;
+  return`<article class="card${!locked&&cut-t<6*3600e3?' live':''}">
+    <div class="meta"><b>${esc(label(m))}</b><span>${fmtDate(m.date)}, ${timeOf(m)}</span>${m.venue?`<span>${esc(m.venue)}</span>`:''}<span class="stake">${inr(stakeOf(m))}${!['league','intl'].includes(stageKey(m.stage))?' · '+esc(m.stage):''}</span></div>
+    <div class="vs">${btn(m.t1)}<span>v</span>${btn(m.t2)}</div>
+    <div class="meta"><span class="cd" data-cut="${cut}">${locked?'Locked: picks closed':left(cut-t)}</span>${mine?`<span>Your pick: <b>${esc(mine)}</b></span>`:''}</div>
+    ${info}</article>`}
+
 function renderUpcoming(){
-  const t=now(),list=sorted().filter(m=>!m.result&&cutoffOf(m)>t-6*3600e3).sort((a,b)=>cutoffOf(a)-cutoffOf(b)||a.no-b.no),ups=S.showAllUp?list:list.slice(0,8);
+  const t=now(),ps=pids(),me=S.me&&S.me.id,open=sorted().filter(m=>!m.result&&cutoffOf(m)>t-6*3600e3).sort((a,b)=>cutoffOf(a)-cutoffOf(b)||a.no-b.no);
+  const intl=open.filter(isIntl),list=open.filter(m=>!isIntl(m)),ups=S.showAllUp?list:list.slice(0,8);
+  $('intlBox').classList.toggle('hidden',!intl.length);
+  $('intlUp').innerHTML=intl.map(m=>card(m,t,ps,me)).join('');
   $('moreUp').classList.toggle('hidden',S.showAllUp||list.length<=8);
-  if(!list.length){$('upcoming').innerHTML='<p class="empty">No upcoming matches. Check the results tab.</p>';return}
-  const ps=pids(),me=S.me&&S.me.id;
-  $('upcoming').innerHTML=ups.map(m=>{
-    const cut=cutoffOf(m),locked=t>=cut,tbd=isTbd(m),mine=me?pickOf(S.picks,me,m):null,cnt=S.counts[m.id]||0;
-    const btn=x=>`<button class="team${mine===x?' on':''}" data-pick="${esc(m.id)}" data-t="${esc(x)}" ${locked||!me||tbd?'disabled':''} aria-pressed="${mine===x}">${esc(tbd?'TBD':x)}</button>`;
-    const info=tbd&&!locked?'<p class="note">Teams not decided yet. Picks open once the admin sets them.</p>'
-      :locked?`<div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);return`<span class="chip${x?'':' l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div>`
-      :`<p class="note">${cnt} of ${ps.length} players have picked${me&&!mine?' · <b class="stake">you haven\'t picked</b>':''}</p>`;
-    return`<article class="card${!locked&&cut-t<6*3600e3?' live':''}">
-      <div class="meta"><b>Match ${m.no}</b><span>${fmtDate(m.date)}, ${slotTime(m.slot)}</span>${m.venue?`<span>${esc(m.venue)}</span>`:''}<span class="stake">${inr(stakeOf(m))}${stageKey(m.stage)!=='league'?' · '+esc(m.stage):''}</span></div>
-      <div class="vs">${btn(m.t1)}<span>v</span>${btn(m.t2)}</div>
-      <div class="meta"><span class="cd" data-cut="${cut}">${locked?'Locked: picks closed':left(cut-t)}</span>${mine?`<span>Your pick: <b>${esc(mine)}</b></span>`:''}</div>
-      ${info}</article>`}).join('');
+  $('upcoming').innerHTML=list.length?ups.map(m=>card(m,t,ps,me)).join(''):'<p class="empty">No upcoming IPL matches. Check the results tab.</p>';
 }
 
 function balances(){const ps=pids(),bal={},st={};ps.forEach(p=>{bal[p]=0;st[p]={w:0,l:0}});
-  for(const m of sorted()){const r=settle(m,ps,S.picks);if(r.status==='pending'||r.status==='nr')continue;ps.forEach(p=>{bal[p]+=r.delta[p];if(r.winners.includes(p))st[p].w++;else st[p].l++})}
+  for(const m of sorted().filter(inCat)){const r=settle(m,ps,S.picks);if(r.status==='pending'||r.status==='nr')continue;ps.forEach(p=>{bal[p]+=r.delta[p];if(r.winners.includes(p))st[p].w++;else st[p].l++})}
   return{bal,st}}
 
 function renderStandings(){
-  const ps=pids(),{bal,st}=balances(),done=sorted().filter(m=>m.result).length,total=sorted().length,me=S.me&&S.me.id;
-  const pot=sorted().reduce((a,m)=>{const r=settle(m,ps,S.picks);return a+(r.status==='done'?r.losers.length*r.stake:0)},0);
+  const hasIntl=sorted().some(isIntl);if(!hasIntl)S.cat='ipl';
+  $('catSw').classList.toggle('hidden',!hasIntl);document.querySelectorAll('[data-cat]').forEach(b=>{b.classList.add('seg');b.classList.toggle('on',b.dataset.cat===S.cat);b.setAttribute('aria-pressed',b.dataset.cat===S.cat)});
+  const cm=sorted().filter(inCat),ps=pids(),{bal,st}=balances(),done=cm.filter(m=>m.result).length,total=cm.length,me=S.me&&S.me.id;
+  const pot=cm.reduce((a,m)=>{const r=settle(m,ps,S.picks);return a+(r.status==='done'?r.losers.length*r.stake:0)},0);
   $('kpis').innerHTML=`<div><b>${done}<small style="font-size:20px"> / ${total}</small></b><span>matches settled</span></div><div><b>${ps.length}</b><span>players</span></div><div><b>${inr(pot)}</b><span>won so far, in total</span></div>${me?`<div><b class="${bal[me]>=0?'pos':'neg'}">${inr(bal[me]||0)}</b><span>your balance</span></div>`:''}`;
   const rows=[...ps].sort((a,b)=>bal[b]-bal[a]);
   $('tbl').innerHTML=`<thead><tr><th>#</th><th>Player</th><th class="n">Won</th><th class="n">Lost</th><th class="n">Hit rate</th><th class="n">Balance</th></tr></thead><tbody>${rows.map((p,i)=>{const s=st[p],n=s.w+s.l;return`<tr><td>${i+1}</td><td><b>${esc(name(p))}</b>${p===me?' (you)':''}</td><td class="n">${s.w}</td><td class="n">${s.l}</td><td class="n">${n?Math.round(s.w/n*100)+'%':'–'}</td><td class="n ${bal[p]>0?'pos':bal[p]<0?'neg':''}">${inr(bal[p])}</td></tr>`}).join('')}</tbody>`;
@@ -265,16 +281,16 @@ function renderResults(){
   if(!list.length){$('resList').innerHTML='<p class="empty">No results yet.</p>';return}
   $('resList').innerHTML=`<table class="stack"><thead><tr><th>Match</th><th>Winner</th><th>Payout</th><th>Picks</th></tr></thead><tbody>${list.map(m=>{const r=settle(m,ps,S.picks);
     const pay=r.status==='nr'?'No result, nothing moves':r.status==='allwin'?'Everyone picked right, nothing moves':r.status==='alllose'?'Nobody picked right, nothing moves':`${r.winners.length} won ${inr(r.share)} each · ${r.losers.length} lost ${inr(r.stake)}`;
-    return`<tr><td><b>${m.no}. ${esc(m.t1)} v ${esc(m.t2)}</b><div class="note">${fmtDate(m.date)} · ${inr(stakeOf(m))}</div></td><td><b>${m.result==='NR'?'No result':esc(m.result)}</b></td><td>${pay}</td><td><div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);const w=m.result!=='NR'&&x===m.result;return`<span class="chip ${m.result==='NR'?'':w?'w':'l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div></td></tr>`}).join('')}</tbody></table>`;
+    return`<tr><td><b>${esc(short(m))} ${esc(m.t1)} v ${esc(m.t2)}</b><div class="note">${fmtDate(m.date)} · ${inr(stakeOf(m))}</div></td><td><b>${m.result==='NR'?'No result':esc(m.result)}</b></td><td>${pay}</td><td><div class="picks">${ps.map(p=>{const x=pickOf(S.picks,p,m);const w=m.result!=='NR'&&x===m.result;return`<span class="chip ${m.result==='NR'?'':w?'w':'l'}">${esc(name(p))}: ${x?esc(x):'no pick'}</span>`}).join('')}</div></td></tr>`}).join('')}</tbody></table>`;
 }
 
 // ---------- admin ----------
 const linkOf=p=>location.origin+location.pathname+'?p='+encodeURIComponent(p.token);
 const wa=(phone,msg)=>`https://wa.me/${encodeURIComponent(phone||'')}?text=${encodeURIComponent(msg)}`;
 function remindMsg(p,ms){const today=istToday();
-  const lines=ms.map(m=>`• Match ${m.no}: ${m.t1} v ${m.t2}, picks close ${slotTime(m.slot)} IST ${m.date===today?'today':fmtDate(m.date)}`);
+  const lines=ms.map(m=>`• ${label(m)}: ${m.t1} v ${m.t2}, picks close ${timeOf(m)} IST ${m.date===today?'today':fmtDate(m.date)}`);
   return`Hi ${p.name}, you haven't picked your team yet:\n${lines.join('\n')}\n\nPick here: ${linkOf(p)}`}
-function resSelect(m){return`<select data-res="${esc(m.id)}" aria-label="Result of match ${m.no}"><option value="">Pending</option>${[m.t1,m.t2].map(t=>`<option value="${esc(t)}"${m.result===t?' selected':''}>${esc(t)} won</option>`).join('')}<option value="NR"${m.result==='NR'?' selected':''}>No result</option></select>`}
+function resSelect(m){return`<select data-res="${esc(m.id)}" aria-label="Result of ${esc(label(m))}"><option value="">Pending</option>${[m.t1,m.t2].map(t=>`<option value="${esc(t)}"${m.result===t?' selected':''}>${esc(t)} won</option>`).join('')}<option value="NR"${m.result==='NR'?' selected':''}>No result</option></select>`}
 
 function renderAdmin(){
   const A=S.adm;if(!A)return;const t=now();
@@ -284,22 +300,22 @@ function renderAdmin(){
   else{
     const due={};soon.forEach(m=>A.pending[m.id].forEach(id=>(due[id]=due[id]||[]).push(m)));
     const ids=A.players.filter(p=>due[p.id]);
-    const group=`Reminder: picks close soon.\n${soon.map(m=>`• Match ${m.no} ${m.t1} v ${m.t2}, ${slotTime(m.slot)} IST ${m.date===istToday()?'today':fmtDate(m.date)}. Yet to pick: ${A.pending[m.id].map(name).join(', ')||'nobody'}`).join('\n')}`;
+    const group=`Reminder: picks close soon.\n${soon.map(m=>`• ${label(m)} ${m.t1} v ${m.t2}, ${timeOf(m)} IST ${m.date===istToday()?'today':fmtDate(m.date)}. Yet to pick: ${A.pending[m.id].map(name).join(', ')||'nobody'}`).join('\n')}`;
     $('reminders').innerHTML=`<div class="rem"><div class="row"><b>${ids.length} player${ids.length===1?'':'s'} still to pick</b><button data-copy="group">Copy group message</button><a class="btn wa" href="${esc(wa('',group))}" target="_blank" rel="noopener">Send to group</a></div></div>`+
-      (ids.length?`<table class="stack"><thead><tr><th>Player</th><th>Missing</th><th></th></tr></thead><tbody>${ids.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${due[p.id].map(m=>'Match '+m.no).join(', ')}</td><td>${p.phone?`<a class="btn wa" href="${esc(wa(p.phone,remindMsg(p,due[p.id])))}" target="_blank" rel="noopener">Remind on WhatsApp</a>`:'<span class="note">No number saved</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Everyone has picked. Nice.</p>');
+      (ids.length?`<table class="stack"><thead><tr><th>Player</th><th>Missing</th><th></th></tr></thead><tbody>${ids.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${due[p.id].map(label).join(', ')}</td><td>${p.phone?`<a class="btn wa" href="${esc(wa(p.phone,remindMsg(p,due[p.id])))}" target="_blank" rel="noopener">Remind on WhatsApp</a>`:'<span class="note">No number saved</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Everyone has picked. Nice.</p>');
     S.groupMsg=group;
   }
   // results
   const pend=sorted().filter(m=>!m.result&&cutoffOf(m)<=t);
-  $('pendingRes').innerHTML=pend.length?`<table class="stack"><thead><tr><th>Match</th><th>Date</th><th>Result</th></tr></thead><tbody>${pend.map(m=>`<tr><td><b>${m.no}. ${esc(m.t1)} v ${esc(m.t2)}</b></td><td>${fmtDate(m.date)}, ${slotTime(m.slot)}</td><td>${resSelect(m)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing waiting for a result.</p>';
+  $('pendingRes').innerHTML=pend.length?`<table class="stack"><thead><tr><th>Match</th><th>Date</th><th>Result</th></tr></thead><tbody>${pend.map(m=>`<tr><td><b>${esc(short(m))} ${esc(m.t1)} v ${esc(m.t2)}</b></td><td>${fmtDate(m.date)}, ${timeOf(m)}</td><td>${resSelect(m)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Nothing waiting for a result.</p>';
   // players
   $('playerAdmin').innerHTML=`<table class="stack"><thead><tr><th>Player</th><th>WhatsApp number</th><th>Personal link</th><th></th></tr></thead><tbody>${A.players.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td><input class="ph" data-phone="${esc(p.id)}" value="${esc(p.phone)}" inputmode="tel" aria-label="Phone for ${esc(p.name)}" placeholder="Add number"></td><td><div class="row"><button data-copy="${esc(p.id)}">Copy link</button>${p.phone?`<a class="btn wa" href="${esc(wa(p.phone,`Hi ${p.name}, here is your personal link for our IPL prediction league. Open it on your phone to make your picks (don't share it):\n${linkOf(p)}`))}" target="_blank" rel="noopener">Send link</a>`:''}</div></td><td><div class="row"><button data-newlink="${esc(p.id)}">New link</button><button data-rmp="${esc(p.id)}">Remove</button></div></td></tr>`).join('')}</tbody></table>`;
   // playoffs
-  const po=sorted().filter(m=>stageKey(m.stage)!=='league'&&!m.result);
+  const po=sorted().filter(m=>stageKey(m.stage)!=='league'&&!isIntl(m)&&!m.result);
   const tsel=(m,k)=>`<select id="ts-${esc(m.id)}-${k}" aria-label="Team ${k} for match ${m.no}"><option value="">TBD</option>${TEAMS.map(x=>`<option${m['t'+k]===x?' selected':''}>${x}</option>`).join('')}</select>`;
   $('playoffTeams').innerHTML=po.length?`<table class="stack"><thead><tr><th>Match</th><th>Teams</th><th></th></tr></thead><tbody>${po.map(m=>`<tr><td><b>${m.no}. ${esc(m.stage)}</b><div class="note">${fmtDate(m.date)}, ${slotTime(m.slot)}</div></td><td><div class="row">${tsel(m,1)} v ${tsel(m,2)}</div></td><td><button data-teams="${esc(m.id)}">Save teams</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">No open playoff matches.</p>';
   // all matches
-  $('allMatches').innerHTML=`<table class="stack"><thead><tr><th>No</th><th>Match</th><th>Date</th><th>Stage</th><th>Result</th><th></th></tr></thead><tbody>${sorted().map(m=>`<tr><td>${m.no}</td><td>${esc(m.t1)} v ${esc(m.t2)}${m.venue?`<div class="note">${esc(m.venue)}</div>`:''}</td><td>${fmtDate(m.date)}, ${slotTime(m.slot)}</td><td>${esc(m.stage)} (${inr(stakeOf(m))})</td><td>${resSelect(m)}</td><td><button data-del="${esc(m.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`;
+  $('allMatches').innerHTML=`<table class="stack"><thead><tr><th>No</th><th>Match</th><th>Date</th><th>Stage</th><th>Result</th><th></th></tr></thead><tbody>${sorted().map(m=>`<tr><td>${isIntl(m)?'INTL':m.no}</td><td>${esc(m.t1)} v ${esc(m.t2)}${m.venue?`<div class="note">${esc(m.venue)}</div>`:''}</td><td>${fmtDate(m.date)}, ${timeOf(m)}</td><td>${esc(m.stage)} (${inr(stakeOf(m))})</td><td>${resSelect(m)}</td><td><button data-del="${esc(m.id)}">Delete</button></td></tr>`).join('')}</tbody></table>`;
 }
 
 function confirm2(b,label){if(b.dataset.sure==='1')return true;b.dataset.sure='1';const o=b.textContent;b.textContent=label;setTimeout(()=>{b.dataset.sure='';b.textContent=o},4000);return false}
@@ -309,9 +325,10 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   try{
     if(b.dataset.pick){const m=S.matches[b.dataset.pick],t=b.dataset.t;b.disabled=true;
-      await rpc('make_pick',{p_token:PT(),p_match:m.id,p_team:t});toast(`Saved: ${t} for match ${m.no}`);return refresh()}
+      await rpc('make_pick',{p_token:PT(),p_match:m.id,p_team:t});toast(`Saved: ${t} for ${label(m)}`);return refresh()}
     if(b.id==='signout'){store.set('ipl_pt','');store.set('ipl_ak','');location.replace(location.pathname);return}
     if(b.id==='backup'){const j=await rpc('admin_backup',{p_admin:AK()});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'}));a.download=`ipl-league-backup-${istToday()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return toast('Backup downloaded')}
+    if(b.dataset.cat){S.cat=b.dataset.cat;return renderStandings()}
     if(b.id==='moreUp'){S.showAllUp=true;return renderUpcoming()}
     if(b.dataset.copy){if(b.dataset.copy==='group')return copy(S.groupMsg||'');const p=S.adm.players.find(x=>x.id===b.dataset.copy);return copy(linkOf(p))}
     if(b.dataset.newlink){if(!confirm2(b,'Tap again: old link stops'))return;await adm('newLink',{id:b.dataset.newlink});return toast('New link made. Send it to the player.')}
@@ -334,7 +351,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{
   const s=e.target;
   try{
-    if(s.dataset.res){const m=S.matches[s.dataset.res];await adm('result',{matchId:m.id,result:s.value||null});toast(`Match ${m.no}: ${s.value==='NR'?'no result':s.value?s.value+' won':'pending'}`)}
+    if(s.dataset.res){const m=S.matches[s.dataset.res];await adm('result',{matchId:m.id,result:s.value||null});toast(`${label(m)}: ${s.value==='NR'?'no result':s.value?s.value+' won':'pending'}`)}
     if(s.dataset.phone){await adm('updatePlayer',{id:s.dataset.phone,phone:s.value});toast('Number saved')}
   }catch(err){toast(err.message);refresh()}
 });

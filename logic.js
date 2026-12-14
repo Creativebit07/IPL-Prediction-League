@@ -1,9 +1,11 @@
 (function(){
-const STAKE={league:50,qualifier:100,eliminator:100,final:200};
+const STAKE={league:50,qualifier:100,eliminator:100,final:200,intl:50};
 const IST=5.5*3600e3;
-function stageKey(s){s=String(s||'').toLowerCase();if(s.includes('final')&&!s.includes('semi'))return s.includes('qual')?'qualifier':'final';if(s.includes('elim'))return'eliminator';if(s.includes('qual')||s.includes('play'))return'qualifier';return'league'}
+function stageKey(s){s=String(s||'').toLowerCase();if(s.startsWith('intl'))return'intl';if(s.includes('final')&&!s.includes('semi'))return s.includes('qual')?'qualifier':'final';if(s.includes('elim'))return'eliminator';if(s.includes('qual')||s.includes('play'))return'qualifier';return'league'}
 function stakeOf(m){return STAKE[stageKey(m.stage)]}
-function cutoffOf(m){const [y,mo,d]=m.date.split('-').map(Number);return Date.UTC(y,mo-1,d,m.slot==='afternoon'?10:14,0)}
+// Cutoff in ms. IPL: 3:30 PM IST (afternoon) or 7:30 PM IST (evening); a match with its own "HH:MM" IST time uses that.
+function cutoffOf(m){const [y,mo,d]=m.date.split('-').map(Number);const [h,mi]=m.time?m.time.split(':').map(Number):m.slot==='afternoon'?[15,30]:[19,30];return Date.UTC(y,mo-1,d,h,mi)-IST}
+const isIntl=m=>stageKey(m.stage)==='intl';
 function pickOf(picks,pid,m){const p=picks[pid]&&picks[pid]['m_'+m.id];if(!p||!p.t)return null;if(p.at&&p.at>cutoffOf(m))return null;return p.t}
 function settle(m,pids,picks){
   const out={};pids.forEach(p=>out[p]=0);
@@ -47,6 +49,6 @@ function parseCsv(text){
     rows.push({id:String(no).padStart(3,'0'),no,date,slot,t1:g('t1').toUpperCase(),t2:g('t2').toUpperCase(),venue:g('venue'),stage:g('stage')||'league'})});
   return{rows,errors};
 }
-const L={STAKE,stakeOf,cutoffOf,pickOf,settle,transfers,parseCsv,parseDate,parseSlot,stageKey};
+const L={isIntl,STAKE,stakeOf,cutoffOf,pickOf,settle,transfers,parseCsv,parseDate,parseSlot,stageKey};
 if(typeof module!=="undefined")module.exports=L;else window.L=L;
 })();
